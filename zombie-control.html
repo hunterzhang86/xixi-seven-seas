@@ -50,4 +50,20 @@ const activityTimers=new WeakMap(),dailyBase=useItem;useItem=function(t,a){const
 const milkButton=document.createElement('button');milkButton.textContent='🍼';milkButton.title='牛奶瓶';document.querySelector('#tray').append(milkButton);
 </script><style>.actor[data-role=zombie]{visibility:visible!important;opacity:1!important;z-index:19}.actor[data-role=zombie] .figure{display:block!important;visibility:visible!important;opacity:1!important}.actor[data-role=zombie] .virusDots{display:none!important}</style><script>
 setInterval(()=>{for(const a of actors){if(a.dataset.role!=='zombie')continue;const f=a.querySelector('.figure');if(!f)drawPerson(a);a.style.visibility='visible';a.style.opacity='1';const field=$('field');if(a.offsetLeft+a.offsetWidth>field.clientWidth)a.style.left=Math.max(0,field.clientWidth-a.offsetWidth)+'px';if(a.offsetTop+a.offsetHeight>field.clientHeight)a.style.top=Math.max(0,field.clientHeight-a.offsetHeight)+'px'}},500);
+</script><style>.taskScene{position:absolute;left:50%;top:0;width:76px;height:90px;transform:translateX(-50%);z-index:25;pointer-events:none;overflow:visible}.taskScene .tool{animation:taskMotion 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes taskMotion{50%{transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--rot,0deg))}}.taskScene .spark{animation:taskSpark 1s infinite alternate}@keyframes taskSpark{to{opacity:.2;transform:translateY(-4px)}} </style><script>
+const taskTimers=new WeakMap(),taskBase=useItem;const taskSpecs={
+'🍳':['炒菜','🍳','🥕','🥄',45,60,0,-9,-25,'🍲'],
+'🪥':['刷牙','🪥','🫧','',32,31,-9,0,10,'✨'],
+'🪮':['梳头','🪮','','',46,9,0,19,0,'✨'],
+'🧼':['洗手','🧼','🫧','',35,49,-10,3,20,'✨'],
+'🛁':['洗澡','🛁','🫧','🚿',32,64,0,-4,0,'✨'],
+'🧹':['扫地','🧹','','',48,72,-20,0,-20,'✨'],
+'🥢':['夹菜','🥢','🥣','',43,55,-12,-24,-25,'✨'],
+'🧸':['抱玩偶','🧸','','',32,48,0,-4,8,'❤️'],
+'📺':['看电视','📺','🌈','',55,42,0,0,0,'⭐'],
+'🛌':['盖被子','🛌','','',32,55,0,0,0,'💤'],
+'🛏️':['睡觉','🛏️','','',32,65,0,0,0,'💤'],
+'🥤':['喝水','🥤','','',44,53,-12,-22,-35,'✨'],
+'🍵':['喝茶','🍵','','',44,53,-12,-22,-35,'✨']};
+useItem=function(t,a){const f=a.querySelector('.figure'),spec=taskSpecs[t];if(!f||!spec)return taskBase(t,a);clearInterval(taskTimers.get(a));clearInterval(activityTimers.get(a));clearInterval(mealTimers.get(a));mealTimers.delete(a);for(const sel of ['.taskScene','.mealScene','.mealProgress','.drinkScene','.dailyProp','.activity'])a.querySelector(sel)?.remove();f.classList.remove('mealChew','eating','sleeping','brushing','washing');const [name,item,detail,second,x,y,dx,dy,rot,done]=spec;const ns='http://www.w3.org/2000/svg',v=document.createElementNS(ns,'svg');v.setAttribute('viewBox','0 0 64 84');v.classList.add('taskScene');function glyph(str,x,y,size,cls){const n=document.createElementNS(ns,'text');n.setAttribute('x',x);n.setAttribute('y',y);n.setAttribute('font-size',size);n.setAttribute('text-anchor','middle');n.setAttribute('dominant-baseline','central');if(cls)n.setAttribute('class',cls);n.textContent=str;v.append(n);return n}glyph(item,x,y,23,'tool').style.cssText='--dx:'+dx+'px;--dy:'+dy+'px;--rot:'+rot+'deg';if(detail)glyph(detail,x-5,y-9,13,'spark');if(second)glyph(second,x+9,y-12,16,'tool');a.append(v);say('正在'+name);let n=0;const timer=setInterval(()=>{n++;if(n===5){clearInterval(timer);taskTimers.delete(a);v.replaceChildren();glyph(done,32,45,22);say(name+'完成！');setTimeout(()=>v.remove(),2500)}},1600);taskTimers.set(a,timer)};
 </script></html>
