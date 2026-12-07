@@ -72,4 +72,51 @@ const plateTimers=new WeakMap(),plateBase=useItem;useItem=function(t,a){const f=
 (()=>{const base=useItem,active=new WeakMap(),paths={'🪥':[[25,31],[39,31]],'🪮':[[46,8],[48,35]],'🧹':[[15,78],[54,78]],'🍳':[[42,58],[32,48],[48,48]],'🧼':[[24,48],[39,48],[28,53]],'🧴':[[32,9],[25,15],[39,15]],'🧻':[[44,52],[32,31]],'🪞':[[45,28],[45,28]],'🧂':[[47,44],[32,57]],'🫖':[[47,45],[32,55]],'🥢':[[18,53],[32,31]],'💊':[[45,53],[32,31]],'🧸':[[45,50],[32,48]],'🧺':[[45,65],[32,55]],'🪴':[[45,65],[32,55]]};useItem=function(t,a){if(!a)return;active.get(a)?.();const f=a.querySelector('.figure');if(!f||!paths[t])return base(t,a);for(const m of [taskTimers,activityTimers,mealTimers,plateTimers]){clearInterval(m.get(a));m.delete(a)}for(const q of ['.taskScene','.mealScene','.mealProgress','.drinkScene','.dailyProp','.activity','.plateMeal'])a.querySelector(q)?.remove();const v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox','0 0 64 84');v.style.cssText='position:absolute;pointer-events:none;z-index:28;overflow:visible';v.innerHTML='<path fill="none" stroke-linecap="round" stroke-width="6"/><text font-size="17" text-anchor="middle" dominant-baseline="central"></text>';a.append(v);const arm=v.firstChild,prop=v.lastChild;arm.setAttribute('stroke',a.dataset.role==='zombie'?'#80b85c':'#ffdfbf');prop.textContent=t;const pts=paths[t],start=performance.now();let id;function stop(){cancelAnimationFrame(id);v.remove();active.delete(a)}active.set(a,stop);function frame(now){if(now-start>9000||!a.isConnected){stop();return}const q=f.getBoundingClientRect(),b=a.getBoundingClientRect();Object.assign(v.style,{left:q.left-b.left+'px',top:q.top-b.top+'px',width:q.width+'px',height:q.height+'px'});const k=(now-start)/650%pts.length,i=Math.floor(k),u=k-i,j=(i+1)%pts.length,x=pts[i][0]*(1-u)+pts[j][0]*u,y=pts[i][1]*(1-u)+pts[j][1]*u;arm.setAttribute('d','M23 40 Q12 48 '+x+' '+y);prop.setAttribute('x',x);prop.setAttribute('y',y-4);id=requestAnimationFrame(frame)}id=requestAnimationFrame(frame);say('正在使用 '+t)};const p=placeGood;placeGood=function(t,c){p(t,c);const b=placed[placed.length-1],d=b.onpointerdown;b.onpointerdown=e=>{d(e);b.onpointerup=ev=>{b.onpointermove=null;const a=dropTarget(ev.clientX,ev.clientY);if(a)useItem(b.textContent.trim(),a)}}}})();
 </script><style>#sofaGoods{position:absolute;left:3%;top:24%;z-index:21;font-size:22px;padding:5px}#sofaPanel{position:absolute;inset:5%;z-index:30;background:#fff4e6;color:#26354a;border-radius:15px;padding:8px;overflow:auto;touch-action:none}#sofaPanel button{font-size:25px;margin:3px;background:#e2efff}</style><script>
 (()=>{const field=$('field'),sofa=document.createElement('button');sofa.id='sofaGoods';sofa.textContent='🛋️ 用品';field.append(sofa);const panel=document.createElement('div');panel.id='sofaPanel';panel.hidden=true;field.append(panel);sofa.onclick=()=>{panel.hidden=!panel.hidden};const close=document.createElement('button');close.textContent='↩ 返回';close.onclick=()=>panel.hidden=true;panel.append(close);const all=[...new Set([...Object.values(goods).flat().map(s=>s.split(' ')[0]),...items,'🍼','🍖','🥩','📺','⌚','🛋️'])];for(const t of all){const b=document.createElement('button');b.textContent=t;panel.append(b);b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();const id=e.pointerId;panel.hidden=true;const g=document.createElement('span');g.className='dropGhost';g.textContent=t;document.body.append(g);function move(ev){if(ev.pointerId!==id)return;g.style.left=ev.clientX-20+'px';g.style.top=ev.clientY-20+'px'}move(e);function clean(){g.remove();window.removeEventListener('pointermove',move,true);window.removeEventListener('pointerup',end,true);window.removeEventListener('pointercancel',cancel,true)}function end(ev){if(ev.pointerId!==id)return;clean();const a=dropTarget(ev.clientX,ev.clientY);if(a)useItem(t,a);else panel.hidden=false}function cancel(ev){if(ev.pointerId===id){clean();panel.hidden=false}}window.addEventListener('pointermove',move,true);window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',cancel,true)}}})();
+</script><style>.furn .movableFurniture:first-child{max-width:100%}.furn .smallBed{font-size:19px;transform:translateX(-12px)}.useRig{position:absolute;pointer-events:none;overflow:visible;z-index:29}.useRig text{dominant-baseline:central;text-anchor:middle}</style><script>
+(()=>{
+const old=useItem, running=new WeakMap();
+const specs={
+'🍎':['吃苹果',[[48,54],[32,31],[48,54]],''], '🍜':['吃面条',[[46,57],[32,31]],'🥣'],
+'🪥':['刷牙',[[25,31],[39,31],[28,32]],'🫧'],'🪮':['梳头',[[45,8],[49,19],[48,34]],''],
+'🧴':['洗头',[[42,7],[25,9],[35,13]],'🫧'],'🧼':['搓手',[[23,50],[39,50],[30,55]],'🫧'],
+'🧻':['擦嘴',[[25,31],[39,31],[44,52]],''],'🪞':['照镜子',[[49,24],[48,24]],'✨'],
+'🧹':['扫地',[[12,76],[50,78],[25,76]],''],'🍳':['炒菜',[[44,60],[40,48],[48,55]],'🥕'],
+'🧂':['撒调料',[[48,40],[34,55],[45,40]],'🍲'],'🫙':['打开储物罐',[[42,50],[35,43],[42,50]],''],
+'🫖':['倒茶',[[47,43],[32,53],[47,43]],'🍵'],'🥤':['喝水',[[46,52],[32,31],[46,52]],''],
+'🍵':['喝茶',[[40,49],[32,31],[40,49]],''],'🥢':['夹菜',[[17,56],[32,31]],'🥣'],
+'💊':['吃药',[[46,52],[32,31]],'💧'],'🧸':['抱玩偶',[[48,51],[32,46],[31,47]],'❤️'],
+'🧺':['整理衣服',[[42,65],[30,52],[42,65]],'👕'],'🪴':['浇花',[[48,48],[34,64],[48,48]],'💧'],
+'🌷':['闻花',[[45,52],[32,25]],''],'🦕':['摸小宠物',[[48,62],[42,57]],'❤️'],
+'🧩':['拼图',[[17,58],[32,57],[44,58]],''],'🪟':['打开窗户',[[44,20],[56,20]],''],
+'🛁':['洗澡',[[32,68],[25,42],[39,42]],'🫧'],'🚽':['坐马桶',[[32,67],[32,67]],''],
+'🪑':['坐椅子',[[32,66],[32,66]],''],'🛋️':['坐沙发',[[32,65],[32,65]],''],
+'🛏️':['躺床睡觉',[[32,70],[32,70]],'💤'],'🛌':['盖被子',[[32,67],[32,43]],'💤'],
+'☁️':['枕枕头',[[45,48],[32,18]],'💤'],'🌙':['打开夜灯',[[49,35],[49,35]],'✨'],
+'⏰':['关闭闹钟',[[48,45],[42,39]],''],'📺':['看电视',[[55,35],[55,35]],'🌈'],
+'⌚':['戴手表',[[48,48],[18,53]],''],'👗':['穿裙子',[[48,48],[32,49]],''],
+'👕':['穿上衣',[[48,48],[32,43]],''],'🧥':['穿外套',[[48,48],[32,42]],''],
+'👖':['穿裤子',[[48,48],[32,65]],''],'🎩':['戴帽子',[[48,48],[32,6]],''],
+'🎀':['戴发饰',[[48,48],[19,13]],''],'👟':['穿鞋',[[48,48],[32,77]],''],'🎒':['背书包',[[48,48],[45,42]],'']
+};
+const wear=new Set(['⌚','👗','👕','🧥','👖','🎩','🎀','👟','🎒']);
+const seated=new Set(['🛁','🚽','🪑','🛋️']);
+const sleep=new Set(['🛏️','🛌','☁️']);
+const ns='http://www.w3.org/2000/svg';
+useItem=function(t,a){if(!a)return;running.get(a)?.();for(const m of [taskTimers,activityTimers,mealTimers,plateTimers]){clearInterval(m.get(a));m.delete(a)}for(const q of ['.taskScene','.mealScene','.mealProgress','.drinkScene','.dailyProp','.activity','.plateMeal'])a.querySelector(q)?.remove();
+const f=a.querySelector('.figure');if(!f||!specs[t])return old(t,a);
+f.classList.remove('mealChew','eating','sleeping','brushing','washing');
+const [name,pts,extra]=specs[t],v=document.createElementNS(ns,'svg');v.setAttribute('viewBox','0 0 64 84');v.classList.add('useRig');a.append(v);
+const arm=document.createElementNS(ns,'path');arm.setAttribute('fill','none');arm.setAttribute('stroke',a.dataset.role==='zombie'?'#80b85c':'#ffdfbf');arm.setAttribute('stroke-width','5');arm.setAttribute('stroke-linecap','round');v.append(arm);
+function glyph(str,size){const n=document.createElementNS(ns,'text');n.setAttribute('font-size',size);n.textContent=str;v.append(n);return n}
+const prop=glyph(t,seated.has(t)||sleep.has(t)?32:19),fx=glyph(extra,15);let id,start=performance.now(),duration=wear.has(t)?1300:4800;
+function stop(){cancelAnimationFrame(id);v.remove();f.style.transform='';running.delete(a)}
+running.set(a,stop);say('正在'+name);
+function frame(now){const elapsed=now-start,q=f.getBoundingClientRect(),b=a.getBoundingClientRect();Object.assign(v.style,{left:q.left-b.left+'px',top:q.top-b.top+'px',width:q.width+'px',height:q.height+'px'});
+const k=wear.has(t)?Math.min(1,elapsed/900):elapsed/550%pts.length,i=Math.floor(k),u=k-i,j=(i+1)%pts.length,x=pts[i][0]*(1-u)+pts[j][0]*u,y=pts[i][1]*(1-u)+pts[j][1]*u;
+arm.setAttribute('d','M41 40 Q53 48 '+x+' '+y);prop.setAttribute('x',x);prop.setAttribute('y',y);fx.setAttribute('x',32+8*Math.sin(elapsed/300));fx.setAttribute('y',seated.has(t)?35:20);
+if(seated.has(t))f.style.transform='translateY(8px) scaleY(.85)';if(sleep.has(t))f.style.transform='rotate(80deg) scale(.85)';
+if(elapsed>=duration){if(wear.has(t)){let n=a.querySelector('.wear-'+Object.keys(specs).indexOf(t));if(!n){n=document.createElement('span');n.className='wear-'+Object.keys(specs).indexOf(t);n.style.cssText='position:absolute;pointer-events:none;z-index:27;font-size:14px;transform:translate(-50%,-50%)';a.append(n)}n.textContent=t;n.style.left=(pts[1][0]/64*100)+'%';n.style.top=(pts[1][1]/84*65)+'%'}stop();say(name+'完成！');return}id=requestAnimationFrame(frame)}
+id=requestAnimationFrame(frame)};
+document.querySelectorAll('.movableFurniture').forEach(b=>{if(b.textContent==='🛏️')b.classList.add('smallBed')});
+})();
 </script></html>
