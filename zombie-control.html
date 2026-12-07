@@ -119,4 +119,9 @@ if(elapsed>=duration){if(wear.has(t)){let n=a.querySelector('.wear-'+Object.keys
 id=requestAnimationFrame(frame)};
 document.querySelectorAll('.movableFurniture').forEach(b=>{if(b.textContent==='🛏️')b.classList.add('smallBed')});
 })();
+</script><script>
+(()=>{const previous=useItem, apples=new WeakMap();useItem=function(t,a){apples.get(a)?.();if(t!=='🍎'||!a?.querySelector('.figure'))return previous(t,a);
+for(const m of [taskTimers,activityTimers,mealTimers,plateTimers]){clearInterval(m.get(a));m.delete(a)}
+for(const q of ['.taskScene','.mealScene','.mealProgress','.drinkScene','.dailyProp','.activity','.plateMeal','.useRig'])a.querySelector(q)?.remove();
+const f=a.querySelector('.figure'),ns='http://www.w3.org/2000/svg',v=document.createElementNS(ns,'svg');v.setAttribute('viewBox','0 0 64 84');v.classList.add('useRig');v.innerHTML='<path fill="none" stroke-linecap="round" stroke-width="6"/><text font-size="20" text-anchor="middle" dominant-baseline="central">🍎</text>';a.append(v);const arm=v.firstChild,apple=v.lastChild;arm.setAttribute('stroke',a.dataset.role==='zombie'?'#80b85c':'#ffdfbf');let id,start=performance.now();function stop(){cancelAnimationFrame(id);v.remove();f.classList.remove('mealChew');apples.delete(a)}apples.set(a,stop);say('🍎 拿苹果吃');function frame(now){const e=now-start,q=f.getBoundingClientRect(),b=a.getBoundingClientRect();Object.assign(v.style,{left:q.left-b.left+'px',top:q.top-b.top+'px',width:q.width+'px',height:q.height+'px'});const u=Math.min(1,e/850),x=49-17*u,y=53-22*u;arm.setAttribute('d','M41 40 Q53 48 '+x+' '+y);apple.setAttribute('x',x);apple.setAttribute('y',y);if(e>850){f.classList.add('mealChew');apple.setAttribute('font-size',String(Math.max(0,20*(1-(e-850)/850))))}if(e>=1700){stop();say('🍎 苹果吃完啦！');return}id=requestAnimationFrame(frame)}id=requestAnimationFrame(frame)}})();
 </script></html>
